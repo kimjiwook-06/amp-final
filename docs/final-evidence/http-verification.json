@@ -1,0 +1,63 @@
+{
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/items",
+      "status": 200,
+      "mode": "loading"
+    },
+    {
+      "method": "GET",
+      "path": "/items",
+      "status": 200,
+      "mode": "empty"
+    },
+    {
+      "method": "GET",
+      "path": "/items",
+      "status": 200,
+      "mode": "normal"
+    },
+    {
+      "method": "POST",
+      "path": "/items",
+      "status": 201,
+      "mode": "normal"
+    },
+    {
+      "method": "GET",
+      "path": "/items",
+      "status": 200,
+      "mode": "normal"
+    },
+    {
+      "method": "PATCH",
+      "path": "/items/1797755292700000",
+      "status": 200,
+      "mode": "normal"
+    },
+    {
+      "method": "GET",
+      "path": "/items",
+      "status": 200,
+      "mode": "normal"
+    },
+    {
+      "method": "GET",
+      "path": "/items",
+      "status": 200,
+      "mode": "normal"
+    }
+  ],
+  "persisted": {
+    "name": "흰 메모지",
+    "location": "가방 안쪽 칸",
+    "color": "남색",
+    "use": "메모",
+    "photo": "sample:drawer",
+    "icon": "notebook",
+    "id": 1797755292700000,
+    "updatedAt": "2026-12-20T08:28:15.382Z"
+  },
+  "checkedAfterReload": true
+}

@@ -1,3 +1,4 @@
+import 'package:eodi_dwotji/screens/c_result_sheet.dart';
 import 'dart:async';
 
 import 'package:eodi_dwotji/data/item_repository.dart';
@@ -114,6 +115,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('가방 안쪽'), findsOneWidget);
     expect(repository.records[1]?.location, '가방 안쪽');
+  });
+
+  testWidgets('saved result respects reduced motion', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: ItemResult(item: original),
+        ),
+      ),
+    );
+    final animation = tester.widget<TweenAnimationBuilder<double>>(
+      find.byType(TweenAnimationBuilder<double>),
+    );
+    expect(animation.duration, Duration.zero);
   });
 
   test('legacy records without a timestamp still parse', () {
