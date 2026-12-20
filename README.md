@@ -46,7 +46,9 @@
 
 ## 6. 실행 방법
 
-Flutter stable, Node.js 18 이상과 npm. Windows에서 Start-Demo.cmd를 실행하거나 아래 두 터미널을 사용한다.
+Flutter stable, Node.js 18 이상과 npm이 필요하다. VS Code의 Run and Debug에서 **어디 뒀지? (Chrome + API)** 를 선택해 F5를 누르면 로컬 API가 준비된 뒤 Chrome이 열린다.
+
+Windows에서 Start-Demo.cmd를 실행하거나 아래 두 터미널을 사용할 수도 있다.
 
 ```sh
 cd mock_server

@@ -10,6 +10,7 @@ const app = jsonServer.create();
 const router = jsonServer.router(database);
 app.use(jsonServer.defaults());
 app.use(jsonServer.bodyParser);
+app.get('/__eodi_health', (_req, res) => res.type('text').send('eodi-final-v2'));
 
 app.use('/items', (req, res, next) => {
   if (req.method === 'POST') {
