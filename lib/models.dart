@@ -1,25 +1,74 @@
+class ItemDraft {
+  const ItemDraft({
+    required this.name,
+    required this.location,
+    this.color = '',
+    this.use = '',
+    this.photo = '',
+    this.icon = 'box',
+  });
+
+  final String name, location, color, use, photo, icon;
+  static const samplePhoto = 'sample:drawer';
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'location': location,
+    'color': color,
+    'use': use,
+    'photo': photo,
+    'icon': icon,
+  };
+}
+
 class Item {
   const Item({
     required this.id,
-    required this.name,
-    required this.color,
-    required this.location,
-    required this.use,
-    required this.icon,
-    required this.x,
-    required this.y,
+    required this.draft,
+    this.updatedAt,
+    this.foundAt,
+    this.x,
+    this.y,
   });
+
   final int id;
-  final String name, color, location, use, icon;
-  final double x, y;
-  factory Item.fromJson(Map<String, dynamic> j) => Item(
-    id: j['id'] as int,
-    name: j['name'] as String,
-    color: j['color'] as String,
-    location: j['location'] as String,
-    use: j['use'] as String,
-    icon: j['icon'] as String,
-    x: (j['x'] as num).toDouble(),
-    y: (j['y'] as num).toDouble(),
+  final ItemDraft draft;
+  final DateTime? updatedAt, foundAt;
+  final double? x, y;
+
+  String get name => draft.name;
+  String get location => draft.location;
+  String get icon => draft.icon;
+
+  factory Item.fromJson(Map<String, dynamic> json) => Item(
+    id: json['id'] as int,
+    draft: ItemDraft(
+      name: json['name'] as String,
+      location: json['location'] as String,
+      color: json['color'] as String? ?? '',
+      use: json['use'] as String? ?? '',
+      icon: json['icon'] as String? ?? 'box',
+      photo:
+          json['photo'] as String? ??
+          (json['x'] == null ? '' : ItemDraft.samplePhoto),
+    ),
+    updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),
+    foundAt: DateTime.tryParse(json['foundAt'] as String? ?? ''),
+    x: (json['x'] as num?)?.toDouble(),
+    y: (json['y'] as num?)?.toDouble(),
   );
+
+  bool matches(String query) {
+    final haystack = [
+      name,
+      draft.color,
+      draft.use,
+      location,
+    ].join(' ').toLowerCase();
+    return query
+        .toLowerCase()
+        .trim()
+        .split(RegExp(r'\s+'))
+        .every(haystack.contains);
+  }
 }

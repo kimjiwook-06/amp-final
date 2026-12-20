@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'models.dart';
 
@@ -38,7 +40,8 @@ IconData itemIcon(String key) => switch (key) {
   'earbuds' => Icons.headphones_rounded,
   'cable' => Icons.cable_rounded,
   'keys' => Icons.key_rounded,
-  _ => Icons.menu_book_rounded,
+  'notebook' => Icons.menu_book_rounded,
+  _ => Icons.inventory_2_outlined,
 };
 
 class Surface extends StatelessWidget {
@@ -63,78 +66,119 @@ class Surface extends StatelessWidget {
   );
 }
 
-class ScenePhoto extends StatelessWidget {
-  const ScenePhoto({super.key, this.item});
-  final Item? item;
+String formatDate(DateTime? time) {
+  if (time == null) return '기록 시각 없음';
+  final local = time.toLocal();
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${local.year}.${two(local.month)}.${two(local.day)}  ${two(local.hour)}:${two(local.minute)}';
+}
+
+class ContentPage extends StatelessWidget {
+  const ContentPage({super.key, required this.children});
+  final List<Widget> children;
+
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(20),
-    child: AspectRatio(
-      aspectRatio: 1.5,
-      child: LayoutBuilder(
-        builder: (context, c) => Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/drawer.png',
-              fit: BoxFit.cover,
-              semanticLabel: '책상 서랍 속 이어폰, 케이블, 열쇠, 노트의 예시 사진',
-            ),
-            if (item != null)
-              Positioned(
-                left: (item!.x - .13) * c.maxWidth,
-                top: (item!.y - .16) * c.maxHeight,
-                width: c.maxWidth * .26,
-                height: c.maxHeight * .32,
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: const Color(0xFFECFFBA),
-                      width: 3,
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  alignment: Alignment.topLeft,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    color: const Color(0xFFECFFBA),
-                    child: Text(
-                      item!.name,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: green,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            Positioned(
-              left: 12,
-              bottom: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .94),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Text(
-                  '내 방 / 책상 첫 번째 서랍',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                ),
+  Widget build(BuildContext context) => SafeArea(
+    child: ListView(
+      padding: const EdgeInsets.only(bottom: 26),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
               ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     ),
   );
+}
+
+class ScenePhoto extends StatelessWidget {
+  const ScenePhoto({super.key, this.item, this.photo});
+  final Item? item;
+  final String? photo;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = photo ?? item?.draft.photo ?? ItemDraft.samplePhoto;
+    final sample = source == ItemDraft.samplePhoto;
+    Widget fallback() => const Center(child: Text('사진을 불러올 수 없어요.'));
+    Widget image = fallback();
+    if (sample) {
+      image = Image.asset(
+        'assets/drawer.png',
+        fit: BoxFit.cover,
+        semanticLabel: '책상 서랍 예시',
+      );
+    } else {
+      try {
+        image = Image.memory(
+          base64Decode(source),
+          fit: BoxFit.contain,
+          gaplessPlayback: true,
+          semanticLabel: '사용자가 기록한 물건 사진',
+          errorBuilder: (_, _, _) => fallback(),
+        );
+      } on FormatException {
+        image = fallback();
+      }
+    }
+    final x = item?.x;
+    final y = item?.y;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: ColoredBox(
+            color: const Color(0xFFE5EDE0),
+            child: AspectRatio(
+              aspectRatio: 1.5,
+              child: LayoutBuilder(
+                builder: (context, box) => Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    image,
+                    if (sample && x != null && y != null)
+                      Positioned(
+                        left: (x - .13) * box.maxWidth,
+                        top: (y - .16) * box.maxHeight,
+                        width: box.maxWidth * .26,
+                        height: box.maxHeight * .32,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: const Color(0xFFECFFBA),
+                              width: 3,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (sample)
+          const Padding(
+            padding: EdgeInsets.only(top: 5),
+            child: Text(
+              'AI 생성 예시 사진',
+              style: TextStyle(color: muted, fontSize: 11),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class LoadingView extends StatelessWidget {

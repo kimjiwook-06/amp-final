@@ -51,3 +51,7 @@ app.*.map.json
 mock_server/node_modules/
 docs/영상/raw/
 submission.zip
+
+mock_server/db.local.json
+mock_server/db.*.local.json
+.env

@@ -3,3 +3,4 @@
 | 순서 | 작업과 확인 |
 |---|---|
 | 1 | 중간 앱의 목표와 기말 완료 조건 정리. 기존 앱 analyze, test, web build 확인. |
+| 2 | 다섯 화면을 실제 검색·사진·저장으로 연결. Form, Provider, GET·POST·PATCH, 완료 표시, 학습용 다크패턴 비교 구현. analyze, test 6건, web build 확인. |
